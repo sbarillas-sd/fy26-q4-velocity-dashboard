@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FY26 Q4 · Project Velocity Paid Performance</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f5f7; --surface: #ffffff; --surface2: #f0f1f3;
+    --border: #dde1e7; --text: #172b4d; --text2: #5e6c84;
+    --accent: #0052cc; --accent2: #0065ff;
+    --green: #00875a; --green-bg: #e3fcef;
+    --yellow: #ff8b00; --yellow-bg: #fffae6;
+    --red: #de350b; --red-bg: #ffebe6;
+    --tab-active: #0052cc; --tab-text: #5e6c84;
+    --card-shadow: 0 1px 4px rgba(0,0,0,.10);
+  }
+  [data-theme="dark"] {
+    --bg: #0d1117; --surface: #161b22; --surface2: #21262d;
+    --border: #30363d; --text: #e6edf3; --text2: #8b949e;
+    --accent: #58a6ff; --accent2: #79c0ff;
+    --green: #3fb950; --green-bg: #0d2b14;
+    --yellow: #d29922; --yellow-bg: #2d1d00;
+    --red: #f85149; --red-bg: #2d0d0d;
+    --tab-active: #58a6ff; --tab-text: #8b949e;
+    --card-shadow: 0 1px 4px rgba(0,0,0,.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; transition: background .2s, color .2s; }
+  /* HEADER */
+  .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .header-left h1 { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
+  .header-left p { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .dark-toggle { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 14px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .dark-toggle:hover { background: var(--border); }
+  /* TABS */
+  .tab-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; gap: 0; overflow-x: auto; }
+  .tab-btn { padding: 12px 20px; font-size: 13px; font-weight: 500; color: var(--tab-text); border: none; background: none; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; transition: color .15s, border-color .15s; }
+  .tab-btn.active { color: var(--tab-active); border-bottom-color: var(--tab-active); font-weight: 600; }
+  .tab-btn:hover:not(.active) { color: var(--text); background: var(--surface2); }
+  /* CONTENT */
+  .tab-pane { display: none; padding: 28px; max-width: 1300px; margin: 0 auto; }
+  .tab-pane.active { display: block; }
+  .pane-header { margin-bottom: 20px; }
+  .pane-header h2 { font-size: 22px; font-weight: 700; }
+  .pane-header p { font-size: 13px; color: var(--text2); margin-top: 4px; }
+  /* STAT CARDS */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; box-shadow: var(--card-shadow); }
+  .stat-card .label { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .5px; }
+  .stat-card .value { font-size: 26px; font-weight: 700; margin-top: 6px; line-height: 1; }
+  .stat-card .sub { font-size: 12px; color: var(--text2); margin-top: 4px; }
+  .stat-card.green { border-left: 4px solid var(--green); }
+  .stat-card.yellow { border-left: 4px solid var(--yellow); }
+  .stat-card.red { border-left: 4px solid var(--red); }
+  .stat-card.neutral { border-left: 4px solid var(--accent); }
+  /* CHARTS */
+  .chart-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 20px; margin-bottom: 24px; }
+  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; box-shadow: var(--card-shadow); }
+  .chart-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .chart-card .chart-sub { font-size: 12px; color: var(--text2); margin-bottom: 14px; }
+  .chart-wrap { position: relative; height: 260px; }
+  /* INSIGHTS */
+  .insight-box { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 10px; padding: 18px 22px; box-shadow: var(--card-shadow); margin-bottom: 24px; }
+  .insight-box h3 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--accent); margin-bottom: 10px; }
+  .insight-box ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .insight-box li { font-size: 13px; line-height: 1.5; padding-left: 18px; position: relative; }
+  .insight-box li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+  /* BADGE */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+  .badge.green { background: var(--green-bg); color: var(--green); }
+  .badge.yellow { background: var(--yellow-bg); color: var(--yellow); }
+  .badge.red { background: var(--red-bg); color: var(--red); }
+  /* TABLE */
+  .tbl-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: var(--card-shadow); margin-bottom: 24px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--surface2); color: var(--text2); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+  @media(max-width:700px) { .chart-grid { grid-template-columns: 1fr; } .stat-grid { grid-template-columns: repeat(2,1fr); } .tab-pane { padding: 16px; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>FY26 Q4 · Project Velocity — Paid Performance</h1>
+    <p>SMB Plus · LinkedIn &amp; Facebook · Apr – Jun 2026 · All motions: conf, jira, loom, twc</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span style="font-size:12px;color:var(--text2);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 10px;">🕐 Data updated: <strong id="updateDate"></strong></span>
+    <button class="dark-toggle" onclick="toggleDark()">🌙 Dark mode</button>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('overview',this)">Overview</button>
+  <button class="tab-btn" onclick="showTab('motion',this)">Motion Breakdown</button>
+  <button class="tab-btn" onclick="showTab('monthly',this)">Monthly Trend</button>
+  <button class="tab-btn" onclick="showTab('assets',this)">Asset Performance</button>
+  <button class="tab-btn" onclick="showTab('efficiency',this)">Efficiency</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════ TAB 1: OVERVIEW -->
+<div id="tab-overview" class="tab-pane active">
+  <div class="pane-header">
+    <h2>Q4 FY26 — Portfolio Overview</h2>
+    <p>Source: Paid media export · SMB Plus · All motions · FY26|Q4 · Total spend, reach, and lead generation across all 4 velocity campaigns</p>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card neutral"><div class="label">Total Spend</div><div class="value">$170K</div><div class="sub">All motions combined</div></div>
+    <div class="stat-card neutral"><div class="label">Impressions</div><div class="value">3.2M</div><div class="sub">Across all channels</div></div>
+    <div class="stat-card neutral"><div class="label">Clicks</div><div class="value">11,256</div><div class="sub">Avg CTR: 0.35%</div></div>
+    <div class="stat-card yellow"><div class="label">Total Leads</div><div class="value">278</div><div class="sub">Blended CVR: 2.47%</div></div>
+    <div class="stat-card yellow"><div class="label">Blended CPL</div><div class="value">$611</div><div class="sub">Wide range by motion</div></div>
+    <div class="stat-card neutral"><div class="label">Avg CPC</div><div class="value">$15.10</div><div class="sub">Lowest: loom $11.30</div></div>
+    <div class="stat-card green"><div class="label">Best CVR</div><div class="value">5.41%</div><div class="sub">TWC-velocity</div></div>
+    <div class="stat-card neutral"><div class="label">Entrances</div><div class="value">1,336</div><div class="sub">Loom webinar traffic</div></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Spend Distribution by Motion</h3>
+      <div class="chart-sub">Which motions consumed the most budget? · Q4 Total: $169,994</div>
+      <div class="chart-wrap"><canvas id="spendDonut"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Leads by Motion</h3>
+      <div class="chart-sub">Where are leads actually coming from?</div>
+      <div class="chart-wrap"><canvas id="leadsBar"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>CPL vs. Leads — Motion Scatter View</h3>
+      <div class="chart-sub">Lower CPL + more leads = top right wins. Which motion is most efficient?</div>
+      <div class="chart-wrap"><canvas id="cplLeadsBar"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>CTR by Motion</h3>
+      <div class="chart-sub">Which motion drove the strongest audience engagement (click-through rate)?</div>
+      <div class="chart-wrap"><canvas id="ctrBar"></canvas></div>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <h3>📌 Key Reads — Overview</h3>
+    <ul>
+      <li><strong>TWC-velocity</strong> leads on conversion efficiency: highest CVR (5.41%) and lowest CPL ($315) — best overall ROI at $45.6K spend.</li>
+      <li><strong>Loom-velocity</strong> captured the most impressions (1.43M) and clicks (5,509) but CPL bloated by loom-webinar/FB inefficiency ($4,936 CPL on that campaign alone).</li>
+      <li><strong>Conf-velocity</strong> generated only 29 leads at a $1,075 CPL — highest cost per lead of the non-webinar motions. Watch this.</li>
+      <li><strong>Jira-velocity</strong> is mid-pack: 32 leads, $967 CPL — moderate scale, no breakout performance.</li>
+      <li>Total Q4 portfolio: 278 leads at a blended $611 CPL. TWC pulling the average down; conf/jira dragging it up.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ TAB 2: MOTION BREAKDOWN -->
+<div id="tab-motion" class="tab-pane">
+  <div class="pane-header">
+    <h2>Motion-Level Breakdown</h2>
+    <p>Source: Campaign-level export · Which of the 4 velocity motions drove the strongest paid performance?</p>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card green"><div class="label">TWC — Spend</div><div class="value">$45.6K</div><div class="sub">145 leads · CPL $315</div></div>
+    <div class="stat-card yellow"><div class="label">Loom — Spend</div><div class="value">$62.2K</div><div class="sub">72 leads · CPL $865</div></div>
+    <div class="stat-card red"><div class="label">Conf — Spend</div><div class="value">$31.2K</div><div class="sub">29 leads · CPL $1,075</div></div>
+    <div class="stat-card red"><div class="label">Jira — Spend</div><div class="value">$30.9K</div><div class="sub">32 leads · CPL $967</div></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Spend vs. Leads by Motion</h3>
+      <div class="chart-sub">Are you getting lead volume proportional to spend?</div>
+      <div class="chart-wrap"><canvas id="spendLeadsGrouped"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>CPL by Motion</h3>
+      <div class="chart-sub">Cost per lead — lower is better. Green &lt;$500, Yellow $500–$900, Red &gt;$900</div>
+      <div class="chart-wrap"><canvas id="cplMotion"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>CVR (Click-to-Lead) by Motion</h3>
+      <div class="chart-sub">What % of clicks actually converted to leads?</div>
+      <div class="chart-wrap"><canvas id="cvrMotion"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>CPC by Motion</h3>
+      <div class="chart-sub">Cost per click — a proxy for auction competitiveness and creative quality</div>
+      <div class="chart-wrap"><canvas id="cpcMotion"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Motion</th><th>Spend</th><th>Imps</th><th>Clicks</th><th>CTR</th><th>CPC</th><th>Leads</th><th>CPL</th><th>CVR</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><strong>TWC-velocity</strong></td><td>$45,643</td><td>836,299</td><td>2,679</td><td>0.32%</td><td>$17.04</td><td>145</td><td>$315</td><td>5.41%</td><td><span class="badge green">ON TARGET</span></td></tr>
+        <tr><td><strong>Loom-velocity</strong></td><td>$62,245</td><td>1,425,002</td><td>5,509</td><td>0.39%</td><td>$11.30</td><td>72</td><td>$865</td><td>1.31%</td><td><span class="badge yellow">WATCH</span></td></tr>
+        <tr><td><strong>Jira-velocity</strong></td><td>$30,931</td><td>491,378</td><td>1,539</td><td>0.31%</td><td>$20.10</td><td>32</td><td>$967</td><td>2.08%</td><td><span class="badge red">AT RISK</span></td></tr>
+        <tr><td><strong>Conf-velocity</strong></td><td>$31,175</td><td>450,336</td><td>1,529</td><td>0.34%</td><td>$20.39</td><td>29</td><td>$1,075</td><td>1.90%</td><td><span class="badge red">AT RISK</span></td></tr>
+        <tr style="font-weight:600;"><td>All Motions</td><td>$169,994</td><td>3,203,015</td><td>11,256</td><td>0.35%</td><td>$15.10</td><td>278</td><td>$611</td><td>2.47%</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="insight-box">
+    <h3>📌 Key Reads — Motion Breakdown</h3>
+    <ul>
+      <li><strong>TWC-velocity wins on every efficiency metric</strong>: lowest CPL ($315), highest CVR (5.41%), strong lead volume (145). Scale this.</li>
+      <li><strong>Loom gets clicks cheaply ($11.30 CPC) but doesn't convert</strong>: loom-webinar/FB alone has a $4,936 CPL. The pfm-loom-doc campaigns (CPL ~$420) are the bright spot within loom.</li>
+      <li><strong>Conf and Jira both exceed $900 CPL</strong> — at current spend levels, neither motion is delivering efficient pipeline. Rebalance or test new creative angles.</li>
+      <li>Loom's 1,336 entrances (all from loom-webinar/FB) didn't convert to signups — suggesting a landing page or offer alignment issue post-click.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ TAB 3: MONTHLY TREND -->
+<div id="tab-monthly" class="tab-pane">
+  <div class="pane-header">
+    <h2>Monthly Trend — Apr / May / Jun 2026</h2>
+    <p>Source: Monthly breakdown · How did spend, leads, and efficiency move across the quarter?</p>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card neutral"><div class="label">Apr Spend (All)</div><div class="value">$89.7K</div><div class="sub">120 leads</div></div>
+    <div class="stat-card neutral"><div class="label">May Spend (All)</div><div class="value">$45.5K</div><div class="sub">92 leads</div></div>
+    <div class="stat-card neutral"><div class="label">Jun Spend (All)</div><div class="value">$34.7K</div><div class="sub">66 leads (partial)</div></div>
+    <div class="stat-card green"><div class="label">Best CPL Month</div><div class="value">May</div><div class="sub">TWC drove 48 leads</div></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Monthly Spend by Motion</h3>
+      <div class="chart-sub">How did budget allocation shift across Apr, May, Jun?</div>
+      <div class="chart-wrap"><canvas id="monthlySpend"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Monthly Leads by Motion</h3>
+      <div class="chart-sub">Is lead volume trending up or down as the quarter progresses?</div>
+      <div class="chart-wrap"><canvas id="monthlyLeads"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Monthly CPC Trend by Motion</h3>
+      <div class="chart-sub">Is cost per click improving or worsening over time?</div>
+      <div class="chart-wrap"><canvas id="monthlyCPC"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Monthly CTR Trend by Motion</h3>
+      <div class="chart-sub">Is creative resonance holding or fatiguing?</div>
+      <div class="chart-wrap"><canvas id="monthlyCTR"></canvas></div>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <h3>📌 Key Reads — Monthly Trend</h3>
+    <ul>
+      <li><strong>April was the heaviest spend month</strong> ($89.7K across all motions) — loom alone spent $33.6K in April with only 38 leads.</li>
+      <li><strong>TWC-velocity paced most evenly</strong> across the quarter (Apr: $16.2K / May: $12.8K / Jun: $16.6K), with strong lead delivery each month (52/48/45).</li>
+      <li><strong>Conf and Jira both tapered in May and June</strong>, which may explain the lower lead counts — budget pullback mid-quarter.</li>
+      <li><strong>Loom's June spend dropped sharply to $8.6K</strong> — either pacing constraint or deliberate reallocation. Only 11 leads in June from loom.</li>
+      <li>June data is still partial (as of report date) — Jun metrics will increase as the month closes.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ TAB 4: ASSET PERFORMANCE -->
+<div id="tab-assets" class="tab-pane">
+  <div class="pane-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h2>Asset-Level Performance</h2>
+      <p>Source: Asset + Campaign-level export · LinkedIn only · Which creative assets drove the most leads at the best CPL?</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+      <label style="font-size:12px;font-weight:600;color:var(--text2);">Filter by Motion:</label>
+      <select id="motionFilter" onchange="buildCharts()" style="font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;">
+        <option value="all">All Motions</option>
+        <option value="conf-velocity">Conf</option>
+        <option value="jira-velocity">Jira</option>
+        <option value="loom-velocity">Loom</option>
+        <option value="twc-velocity">TWC</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card green"><div class="label">Top Asset (Leads)</div><div class="value">g-airollout</div><div class="sub">92 leads · CPL $265 · TWC</div></div>
+    <div class="stat-card green"><div class="label">Top Asset (CVR)</div><div class="value">g-unifyingteams</div><div class="sub">7.69% CVR · TWC</div></div>
+    <div class="stat-card yellow"><div class="label">Most Spend</div><div class="value">g-airollout</div><div class="sub">$24.4K on LinkedIn</div></div>
+    <div class="stat-card red"><div class="label">Worst CPL</div><div class="value">g-crosscollab</div><div class="sub">$6,444 CPL · 1 lead</div></div>
+    <div class="stat-card red"><div class="label">Zero Leads</div><div class="value">g-esgreport</div><div class="sub">$275 spend · 0 leads</div></div>
+    <div class="stat-card yellow"><div class="label">Loom Webinar FB</div><div class="value">$25.3K</div><div class="sub">5 leads · CPL $5,063</div></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Leads by Asset (LinkedIn)</h3>
+      <div class="chart-sub">Which creative drove the most lead volume? Excludes loom-webinar social.</div>
+      <div class="chart-wrap" style="height:380px;"><canvas id="assetLeads"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>CPL by Asset</h3>
+      <div class="chart-sub">Cost efficiency by asset — lower is better. Assets with 0 leads excluded.</div>
+      <div class="chart-wrap" style="height:380px;"><canvas id="assetCPL"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>CVR by Asset</h3>
+      <div class="chart-sub">Click-to-lead conversion rate by creative — measures landing page + offer alignment</div>
+      <div class="chart-wrap" style="height:380px;"><canvas id="assetCVR"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Spend by Asset</h3>
+      <div class="chart-sub">Budget allocation across active assets — is spend concentrated in top performers?</div>
+      <div class="chart-wrap" style="height:380px;"><canvas id="assetSpend"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Asset</th><th>Motion</th><th>Source</th><th>Spend</th><th>Leads</th><th>CPL</th><th>CVR</th><th>CPC</th><th>Status</th></tr></thead>
+      <tbody id="assetTableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="insight-box">
+    <h3>📌 Key Reads — Asset Performance</h3>
+    <ul>
+      <li><strong>g-airollout (TWC, LinkedIn)</strong> is the clear winner: 92 leads, $265 CPL, 6.58% CVR — the single best-performing asset in the portfolio. Prioritize budget here.</li>
+      <li><strong>g-projectmgmt (TWC, LinkedIn)</strong> is a strong #2: 52 leads at $405 CPL, 4.1% CVR — consistent performer within the same motion.</li>
+      <li><strong>g-oooplaybook (Loom, LinkedIn)</strong> is the top loom asset: 47 leads, $419 CPL, 3.86% CVR — good efficiency for the motion.</li>
+      <li><strong>g-crosscollab (Conf)</strong> spent $6.4K for 1 lead ($6,444 CPL) — immediate pause candidate. Zero proof of offer resonance.</li>
+      <li><strong>Loom-webinar on Facebook</strong>: $25.3K for 5 leads ($5,063 CPL). The 1,238 entrances didn't convert — funnel break post-click. Redirect budget to LinkedIn pfm-loom assets.</li>
+      <li><strong>g-modernguide, g-jiratips, g-bestpractices</strong> are mid-tier performers worth refreshing with new creative to improve CVR.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ TAB 5: EFFICIENCY -->
+<div id="tab-efficiency" class="tab-pane">
+  <div class="pane-header">
+    <h2>Efficiency Deep Dive</h2>
+    <p>Source: All datasets combined · Which motion/asset combinations are delivering the most leads per dollar? What should be scaled vs. paused?</p>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card green"><div class="label">Best CPL</div><div class="value">$217</div><div class="sub">g-unifyingteams (TWC)</div></div>
+    <div class="stat-card green"><div class="label">Best CVR</div><div class="value">7.69%</div><div class="sub">g-unifyingteams (TWC)</div></div>
+    <div class="stat-card green"><div class="label">Best Loom CPL</div><div class="value">$409</div><div class="sub">g-confloomebook</div></div>
+    <div class="stat-card yellow"><div class="label">Avg CPL (All)</div><div class="value">$611</div><div class="sub">Blended Q4</div></div>
+    <div class="stat-card red"><div class="label">Worst CPL</div><div class="value">$6,444</div><div class="sub">g-crosscollab (Conf)</div></div>
+    <div class="stat-card red"><div class="label">FB Webinar CPL</div><div class="value">$5,063</div><div class="sub">g-loomwebinar / FB</div></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Spend vs. Leads Efficiency Bubble</h3>
+      <div class="chart-sub">Each bar = spend (left axis). Line = leads (right). Best = high leads, low spend.</div>
+      <div class="chart-wrap"><canvas id="efficiencyCombo"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>CPL Ranking — All Assets with Leads</h3>
+      <div class="chart-sub">Sorted ascending. Green &lt;$500 · Yellow $500–$1,000 · Red &gt;$1,000</div>
+      <div class="chart-wrap" style="height:320px;"><canvas id="cplRanking"></canvas></div>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <h3>📌 Key Reads — Efficiency</h3>
+    <ul>
+      <li><strong>TWC-velocity dominates efficiency</strong>: 3 of the top 5 lowest-CPL assets are TWC (g-airollout $265, g-unifyingteams $218, g-projectmgmt $405). Rebalance budget from conf/jira to TWC.</li>
+      <li><strong>Loom pfm assets outperform loom-webinar social</strong> by 10x on CPL ($420 vs $4,936–$5,063). The webinar funnel via Facebook is broken — pause or reroute to LinkedIn-only.</li>
+      <li><strong>Conf motion has no asset under $800 CPL</strong> (best is g-modernguide at $918). The motion needs either a creative refresh or a re-evaluation of the offer/landing page.</li>
+      <li><strong>g-jiratips ($681 CPL)</strong> is the best jira asset but still above the $500 green threshold. g-leadersguide ($593) edges closer — worth testing more budget there.</li>
+      <li><strong>Scale recommendation</strong>: g-airollout → g-projectmgmt → g-oooplaybook → g-confloomebook. Pause: g-crosscollab, g-esgreport, loom-webinar/FB.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function fmt$(v){ return '$'+(v>=1000?(v/1000).toFixed(1)+'K':v.toLocaleString('en',{maximumFractionDigits:0})); }
+function fmtN(v){ return v>=1000000?(v/1000000).toFixed(2)+'M':v>=1000?(v/1000).toFixed(0)+'K':v.toString(); }
+
+const MOTION_COLORS = {
+  'conf-velocity':  '#0052cc',
+  'jira-velocity':  '#6554c0',
+  'loom-velocity':  '#00875a',
+  'twc-velocity':   '#ff8b00',
+};
+const MONTHS = ['Apr 2026','May 2026','Jun 2026'];
+const MOTIONS = ['conf-velocity','jira-velocity','loom-velocity','twc-velocity'];
+const MOTION_LABELS = ['Conf','Jira','Loom','TWC'];
+
+function getCommonOpts(dark){
+  return {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{ labels:{ color: dark?'#e6edf3':'#172b4d', font:{size:12} } },
+      tooltip:{ backgroundColor: dark?'#161b22':'#fff', titleColor: dark?'#e6edf3':'#172b4d', bodyColor: dark?'#8b949e':'#5e6c84', borderColor: dark?'#30363d':'#dde1e7', borderWidth:1, padding:10, cornerRadius:8 }
+    },
+    scales:{
+      x:{ ticks:{ color: dark?'#8b949e':'#5e6c84' }, grid:{ color: dark?'#21262d':'#f0f1f3' } },
+      y:{ ticks:{ color: dark?'#8b949e':'#5e6c84' }, grid:{ color: dark?'#21262d':'#f0f1f3' } }
+    }
+  };
+}
+
+// ─── ASSET NAME MAP ──────────────────────────────────────────────────────────
+const ASSET_NAMES = {
+  'g-airollout':     'AI Rollout',
+  'g-aiworkfaster':  'AI Work Faster',
+  'g-bestpractices': 'Best Practices',
+  'g-confloomebook': 'Conf + Loom eBook',
+  'g-crosscollab':   'Cross Collab',
+  'g-esgreport':     'ESG Report',
+  'g-jiratips':      'Jira Tips',
+  'g-leadersguide':  'Leaders Guide',
+  'g-loomwebinar':   'Loom Webinar',
+  'g-mktgebook':     'Mktg eBook',
+  'g-modernguide':   'Modern Guide',
+  'g-oooplaybook':   'OOO Playbook',
+  'g-projectmgmt':   'Project Mgmt',
+  'g-unifyingteams': 'Unifying Teams',
+};
+function assetLabel(a){ return (ASSET_NAMES[a.asset]||a.asset) + (a.source==='facebook'?' (FB)':''); }
+
+// ─── DATA ────────────────────────────────────────────────────────────────────
+// Motion totals (from dataset 1)
+const motionData = {
+  'conf-velocity': { spend:31174.69, imps:450336, clicks:1529, ctr:0.003395, cpc:20.39, leads:29, cpl:1074.99, cvr:0.01897 },
+  'jira-velocity': { spend:30931.33, imps:491378, clicks:1539, ctr:0.003132, cpc:20.10, leads:32, cpl:966.60, cvr:0.02079 },
+  'loom-velocity': { spend:62245.12, imps:1425002, clicks:5509, ctr:0.003866, cpc:11.30, leads:72, cpl:864.52, cvr:0.01307 },
+  'twc-velocity':  { spend:45643.60, imps:836299, clicks:2679, ctr:0.003203, cpc:17.04, leads:145, cpl:314.78, cvr:0.05412 },
+};
+
+// Monthly data (from dataset 3 — SMB Plus)
+const monthlyData = {
+  'conf-velocity': { spend:[21421.34,5763.36,3989.99], leads:[13,11,5], cpc:[22.31,16.90,17.50], ctr:[0.003530,0.003071,0.003385] },
+  'jira-velocity': { spend:[18449.23,6878.89,5603.21], leads:[17,10,5], cpc:[23.50,16.03,17.24], ctr:[0.003136,0.003215,0.003020] },
+  'loom-velocity': { spend:[33617.33,20066.22,8561.57], leads:[38,23,11], cpc:[11.01,10.88,14.01], ctr:[0.003936,0.003856,0.003576] },
+  'twc-velocity':  { spend:[16230.32,12822.54,16590.74], leads:[52,48,45], cpc:[16.46,16.83,17.82], ctr:[0.003395,0.003160,0.003056] },
+};
+
+// Asset data (from dataset 2 — LinkedIn + Facebook)
+const assetData = [
+  { asset:'g-airollout',    motion:'twc-velocity', source:'linkedin', spend:24352.92, leads:92,  cpl:264.71, cvr:0.06576, cpc:17.41 },
+  { asset:'g-projectmgmt', motion:'twc-velocity', source:'linkedin', spend:21072.81, leads:52,  cpl:405.25, cvr:0.04104, cpc:16.63 },
+  { asset:'g-unifyingteams',motion:'twc-velocity',source:'linkedin', spend:217.87,   leads:1,   cpl:217.87, cvr:0.07692, cpc:16.76 },
+  { asset:'g-oooplaybook',  motion:'loom-velocity',source:'linkedin', spend:19682.00, leads:47,  cpl:418.77, cvr:0.03856, cpc:16.15 },
+  { asset:'g-confloomebook',motion:'loom-velocity',source:'linkedin', spend:6135.50,  leads:15,  cpl:409.03, cvr:0.04167, cpc:17.04 },
+  { asset:'g-mktgebook',   motion:'loom-velocity',source:'linkedin', spend:1600.68,  leads:3,   cpl:533.56, cvr:0.02439, cpc:13.01 },
+  { asset:'g-loomwebinar', motion:'loom-velocity',source:'facebook', spend:25313.96, leads:5,   cpl:5062.79,cvr:0.00156, cpc:7.92 },
+  { asset:'g-loomwebinar', motion:'loom-velocity',source:'linkedin', spend:9238.32,  leads:2,   cpl:4619.16,cvr:0.00337, cpc:15.55 },
+  { asset:'g-modernguide', motion:'conf-velocity',source:'linkedin', spend:17437.92, leads:19,  cpl:917.79, cvr:0.02235, cpc:20.52 },
+  { asset:'g-aiworkfaster',motion:'conf-velocity',source:'linkedin', spend:7292.36,  leads:9,   cpl:810.26, cvr:0.02278, cpc:18.46 },
+  { asset:'g-crosscollab', motion:'conf-velocity',source:'linkedin', spend:6444.41,  leads:1,   cpl:6444.41,cvr:0.00352, cpc:22.69 },
+  { asset:'g-jiratips',    motion:'jira-velocity',source:'linkedin', spend:11581.44, leads:17,  cpl:681.26, cvr:0.02724, cpc:18.56 },
+  { asset:'g-bestpractices',motion:'jira-velocity',source:'linkedin',spend:18757.22, leads:14,  cpl:1339.80,cvr:0.01573, cpc:21.08 },
+  { asset:'g-leadersguide',motion:'jira-velocity',source:'linkedin', spend:592.67,   leads:1,   cpl:592.67, cvr:0.04000, cpc:23.71 },
+  { asset:'g-esgreport',   motion:'loom-velocity',source:'linkedin', spend:274.66,   leads:0,   cpl:null,   cvr:0,       cpc:15.26 },
+];
+
+// ─── CHARTS ──────────────────────────────────────────────────────────────────
+let charts = {};
+function destroyAll(){ Object.values(charts).forEach(c=>c.destroy()); charts={}; }
+
+function buildCharts(){
+  destroyAll();
+  const dark = document.documentElement.getAttribute('data-theme')==='dark';
+  const o = getCommonOpts(dark);
+  const textColor = dark ? '#e6edf3' : '#172b4d';
+  const gridColor = dark ? '#21262d' : '#f0f1f3';
+
+  // ── TAB 1: OVERVIEW ──
+  // Spend donut
+  charts.spendDonut = new Chart(document.getElementById('spendDonut'), {
+    type:'doughnut',
+    data:{
+      labels:MOTION_LABELS,
+      datasets:[{ data:MOTIONS.map(m=>motionData[m].spend), backgroundColor:MOTIONS.map(m=>MOTION_COLORS[m]), borderWidth:2, borderColor: dark?'#161b22':'#fff' }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ color:textColor, font:{size:12}, padding:14 } },
+        tooltip:{ callbacks:{ label:ctx=>`${ctx.label}: $${ctx.parsed.toLocaleString('en',{maximumFractionDigits:0})}` } } }
+    }
+  });
+
+  // Leads bar
+  charts.leadsBar = new Chart(document.getElementById('leadsBar'), {
+    type:'bar',
+    data:{
+      labels:MOTION_LABELS,
+      datasets:[{ label:'Leads', data:MOTIONS.map(m=>motionData[m].leads), backgroundColor:MOTIONS.map(m=>MOTION_COLORS[m]), borderRadius:6 }]
+    },
+    options:{ ...o, plugins:{ ...o.plugins, legend:{display:false} }, scales:{ x:{ ...o.scales.x }, y:{ ...o.scales.y, beginAtZero:true } } }
+  });
+
+  // CPL vs Leads grouped bar
+  charts.cplLeadsBar = new Chart(document.getElementById('cplLeadsBar'), {
+    type:'bar',
+    data:{
+      labels:MOTION_LABELS,
+      datasets:[
+        { label:'CPL ($)', data:MOTIONS.map(m=>motionData[m].cpl), backgroundColor:'rgba(0,82,204,0.7)', borderRadius:6, yAxisID:'y' },
+        { label:'Leads', data:MOTIONS.map(m=>motionData[m].leads), backgroundColor:'rgba(0,135,90,0.7)', borderRadius:6, yAxisID:'y2' }
+      ]
+    },
+    options:{ ...o, scales:{ x:{...o.scales.x}, y:{...o.scales.y, position:'left', title:{display:true,text:'CPL ($)',color:textColor}}, y2:{position:'right',ticks:{color:dark?'#8b949e':'#5e6c84'},grid:{drawOnChartArea:false},title:{display:true,text:'Leads',color:textColor}} } }
+  });
+
+  // CTR bar
+  charts.ctrBar = new Chart(document.getElementById('ctrBar'), {
+    type:'bar',
+    data:{
+      labels:MOTION_LABELS,
+      datasets:[{ label:'CTR', data:MOTIONS.map(m=>+(m===m?motionData[m].ctr*100:0).toFixed(3)), backgroundColor:MOTIONS.map(m=>MOTION_COLORS[m]), borderRadius:6 }]
+    },
+    options:{ ...o, plugins:{...o.plugins,legend:{display:false}}, scales:{ x:{...o.scales.x}, y:{...o.scales.y, beginAtZero:true, ticks:{callback:v=>v.toFixed(2)+'%'}} } }
+  });
+
+  // ── TAB 2: MOTION ──
+  charts.spendLeadsGrouped = new Chart(document.getElementById('spendLeadsGrouped'), {
+    type:'bar',
+    data:{
+      labels:MOTION_LABELS,
+      datasets:[
+        { label:'Spend ($)', data:MOTIONS.map(m=>motionData[m].spend), backgroundColor:MOTIONS.map(m=>MOTION_COLORS[m]+'cc'), borderRadius:6, yAxisID:'y' },
+        { label:'Leads', data:MOTIONS.map(m=>motionData[m].leads), backgroundColor:MOTIONS.map(m=>MOTION_COLORS[m]), borderRadius:6, yAxisID:'y2', type:'line', tension:0.3, pointRadius:5, fill:false }
+      ]
+    },
+    options:{ ...o, scales:{ x:{...o.scales.x}, y:{...o.scales.y,position:'left',title:{display:true,text:'Spend ($)',color:textColor}}, y2:{position:'right',ticks:{color:dark?'#8b949e':'#5e6c84'},grid:{drawOnChartArea:false},title:{display:true,text:'Leads',color:textColor}} } }
+  });
+
+  charts.cplMotion = new Chart(document.getElementById('cplMotion'), {
+    type:'bar',
+    data:{
+      labels:MOTION_LABELS,
+      datasets:[{ label:'CPL ($)', data:MOTIONS.map(m=>motionData[m].cpl),
+        backgroundColor:MOTIONS.map(m=>motionData[m].cpl<500?'#00875a':motionData[m].cpl<900?'#ff8b00':'#de350b'), borderRadius:6 }]
+    },
+    options:{ ...o, plugins:{...o.plugins,legend:{display:false}}, scales:{ x:{...o.scales.x}, y:{...o.scales.y,beginAtZero:true,ticks:{callback:v=>'$'+v}} } }
+  });
+
+  charts.cvrMotion = new Chart(document.getElementById('cvrMotion'), {
+    type:'bar',
+    data:{
+      labels:MOTION_LABELS,
+      datasets:[{ label:'CVR (%)', data:MOTIONS.map(m=>+(motionData[m].cvr*100).toFixed(2)),
+        backgroundColor:MOTIONS.map(m=>motionData[m].cvr>0.04?'#00875a':motionData[m].cvr>0.02?'#ff8b00':'#de350b'), borderRadius:6 }]
+    },
+    options:{ ...o, plugins:{...o.plugins,legend:{display:false}}, scales:{ x:{...o.scales.x}, y:{...o.scales.y,beginAtZero:true,ticks:{callback:v=>v+'%'}} } }
+  });
+
+  charts.cpcMotion = new Chart(document.getElementById('cpcMotion'), {
+    type:'bar',
+    data:{
+      labels:MOTION_LABELS,
+      datasets:[{ label:'CPC ($)', data:MOTIONS.map(m=>+motionData[m].cpc.toFixed(2)), backgroundColor:MOTIONS.map(m=>MOTION_COLORS[m]), borderRadius:6 }]
+    },
+    options:{ ...o, plugins:{...o.plugins,legend:{display:false}}, scales:{ x:{...o.scales.x}, y:{...o.scales.y,beginAtZero:true,ticks:{callback:v=>'$'+v}} } }
+  });
+
+  // ── TAB 3: MONTHLY ──
+  charts.monthlySpend = new Chart(document.getElementById('monthlySpend'), {
+    type:'bar',
+    data:{
+      labels:MONTHS,
+      datasets:MOTIONS.map((m,i)=>({ label:MOTION_LABELS[i], data:monthlyData[m].spend, backgroundColor:MOTION_COLORS[m]+'cc', borderRadius:4 }))
+    },
+    options:{ ...o, scales:{ x:{...o.scales.x,stacked:false}, y:{...o.scales.y,beginAtZero:true,ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K'}} } }
+  });
+
+  charts.monthlyLeads = new Chart(document.getElementById('monthlyLeads'), {
+    type:'line',
+    data:{
+      labels:MONTHS,
+      datasets:MOTIONS.map((m,i)=>({ label:MOTION_LABELS[i], data:monthlyData[m].leads, borderColor:MOTION_COLORS[m], backgroundColor:MOTION_COLORS[m]+'22', tension:0.3, pointRadius:5, fill:false }))
+    },
+    options:{ ...o, scales:{ x:{...o.scales.x}, y:{...o.scales.y,beginAtZero:true} } }
+  });
+
+  charts.monthlyCPC = new Chart(document.getElementById('monthlyCPC'), {
+    type:'line',
+    data:{
+      labels:MONTHS,
+      datasets:MOTIONS.map((m,i)=>({ label:MOTION_LABELS[i], data:monthlyData[m].cpc.map(v=>+v.toFixed(2)), borderColor:MOTION_COLORS[m], backgroundColor:MOTION_COLORS[m]+'22', tension:0.3, pointRadius:5, fill:false }))
+    },
+    options:{ ...o, scales:{ x:{...o.scales.x}, y:{...o.scales.y,beginAtZero:false,ticks:{callback:v=>'$'+v}} } }
+  });
+
+  charts.monthlyCTR = new Chart(document.getElementById('monthlyCTR'), {
+    type:'line',
+    data:{
+      labels:MONTHS,
+      datasets:MOTIONS.map((m,i)=>({ label:MOTION_LABELS[i], data:monthlyData[m].ctr.map(v=>+(v*100).toFixed(3)), borderColor:MOTION_COLORS[m], backgroundColor:MOTION_COLORS[m]+'22', tension:0.3, pointRadius:5, fill:false }))
+    },
+    options:{ ...o, scales:{ x:{...o.scales.x}, y:{...o.scales.y,beginAtZero:false,ticks:{callback:v=>v.toFixed(2)+'%'}} } }
+  });
+
+  // ── TAB 4: ASSETS ──
+  const activeMotionFilter = document.getElementById('motionFilter') ? document.getElementById('motionFilter').value : 'all';
+  const filteredAssets = activeMotionFilter === 'all' ? assetData : assetData.filter(a=>a.motion===activeMotionFilter);
+
+  const yAxisOpts = (o) => ({ ...o.scales.y, ticks:{ font:{size:11}, autoSkip:false, crossAlign:'far' } });
+  const hBarOpts = (o, textColor) => ({ ...o, indexAxis:'y', plugins:{...o.plugins,legend:{display:false}}, layout:{padding:{left:0}} });
+
+  const activeAssets = filteredAssets.filter(a=>a.leads>0).sort((a,b)=>b.leads-a.leads);
+  const assetColors = activeAssets.map(a=>MOTION_COLORS[a.motion]);
+
+  charts.assetLeads = new Chart(document.getElementById('assetLeads'), {
+    type:'bar',
+    data:{
+      labels:activeAssets.map(assetLabel),
+      datasets:[{ label:'Leads', data:activeAssets.map(a=>a.leads), backgroundColor:assetColors, borderRadius:5 }]
+    },
+    options:{ ...hBarOpts(o,textColor), scales:{ x:{...o.scales.x,beginAtZero:true}, y:yAxisOpts(o) } }
+  });
+
+  const cplAssets = filteredAssets.filter(a=>a.leads>0 && a.cpl<6000).sort((a,b)=>a.cpl-b.cpl);
+  charts.assetCPL = new Chart(document.getElementById('assetCPL'), {
+    type:'bar',
+    data:{
+      labels:cplAssets.map(assetLabel),
+      datasets:[{ label:'CPL ($)', data:cplAssets.map(a=>+a.cpl.toFixed(0)),
+        backgroundColor:cplAssets.map(a=>a.cpl<500?'#00875a':a.cpl<1000?'#ff8b00':'#de350b'), borderRadius:5 }]
+    },
+    options:{ ...hBarOpts(o,textColor), scales:{ x:{...o.scales.x,beginAtZero:true,ticks:{callback:v=>'$'+v}}, y:yAxisOpts(o) } }
+  });
+
+  const cvrAssets = filteredAssets.filter(a=>a.leads>0).sort((a,b)=>b.cvr-a.cvr);
+  charts.assetCVR = new Chart(document.getElementById('assetCVR'), {
+    type:'bar',
+    data:{
+      labels:cvrAssets.map(assetLabel),
+      datasets:[{ label:'CVR (%)', data:cvrAssets.map(a=>+(a.cvr*100).toFixed(2)),
+        backgroundColor:cvrAssets.map(a=>a.cvr>0.04?'#00875a':a.cvr>0.02?'#ff8b00':'#de350b'), borderRadius:5 }]
+    },
+    options:{ ...hBarOpts(o,textColor), scales:{ x:{...o.scales.x,beginAtZero:true,ticks:{callback:v=>v+'%'}}, y:yAxisOpts(o) } }
+  });
+
+  const spendAssets = [...filteredAssets].sort((a,b)=>b.spend-a.spend);
+  charts.assetSpend = new Chart(document.getElementById('assetSpend'), {
+    type:'bar',
+    data:{
+      labels:spendAssets.map(assetLabel),
+      datasets:[{ label:'Spend ($)', data:spendAssets.map(a=>+a.spend.toFixed(0)),
+        backgroundColor:spendAssets.map(a=>MOTION_COLORS[a.motion]+'bb'), borderRadius:5 }]
+    },
+    options:{ ...hBarOpts(o,textColor), scales:{ x:{...o.scales.x,beginAtZero:true,ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K'}}, y:yAxisOpts(o) } }
+  });
+
+  // Asset table
+  const tbody = document.getElementById('assetTableBody');
+  tbody.innerHTML = '';
+  const tableAssets = [...filteredAssets].sort((a,b)=>b.leads-a.leads);
+  tableAssets.forEach(a=>{
+    const status = a.leads===0?'<span class="badge red">PAUSE</span>':a.cpl&&a.cpl<500?'<span class="badge green">SCALE</span>':a.cpl&&a.cpl<1000?'<span class="badge yellow">WATCH</span>':'<span class="badge red">AT RISK</span>';
+    tbody.innerHTML += `<tr>
+      <td><strong>${assetLabel(a)}</strong></td>
+      <td>${MOTION_LABELS[MOTIONS.indexOf(a.motion)]}</td>
+      <td>${a.source}</td>
+      <td>$${a.spend.toLocaleString('en',{maximumFractionDigits:0})}</td>
+      <td>${a.leads}</td>
+      <td>${a.cpl?'$'+a.cpl.toLocaleString('en',{maximumFractionDigits:0}):'—'}</td>
+      <td>${a.leads>0?(a.cvr*100).toFixed(2)+'%':'—'}</td>
+      <td>$${a.cpc.toFixed(2)}</td>
+      <td>${status}</td>
+    </tr>`;
+  });
+
+  // ── TAB 5: EFFICIENCY ──
+  const effAssets = assetData.filter(a=>a.leads>0).sort((a,b)=>a.cpl-b.cpl);
+  charts.efficiencyCombo = new Chart(document.getElementById('efficiencyCombo'), {
+    type:'bar',
+    data:{
+      labels:MOTION_LABELS,
+      datasets:[
+        { label:'Spend ($)', data:MOTIONS.map(m=>+motionData[m].spend.toFixed(0)), backgroundColor:MOTIONS.map(m=>MOTION_COLORS[m]+'aa'), borderRadius:6, yAxisID:'y' },
+        { label:'Leads', data:MOTIONS.map(m=>motionData[m].leads), type:'line', borderColor:'#de350b', backgroundColor:'#de350b22', tension:0.3, pointRadius:7, fill:false, yAxisID:'y2' }
+      ]
+    },
+    options:{ ...o, scales:{ x:{...o.scales.x}, y:{...o.scales.y,position:'left',ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'K'},title:{display:true,text:'Spend',color:textColor}}, y2:{position:'right',ticks:{color:dark?'#8b949e':'#5e6c84'},grid:{drawOnChartArea:false},title:{display:true,text:'Leads',color:textColor}} } }
+  });
+
+  const cplRankData = effAssets.filter(a=>a.cpl<6000);
+  charts.cplRanking = new Chart(document.getElementById('cplRanking'), {
+    type:'bar',
+    data:{
+      labels:cplRankData.map(a=>a.asset.replace('g-','')+' ('+MOTION_LABELS[MOTIONS.indexOf(a.motion)]+')'),
+      datasets:[{ label:'CPL ($)', data:cplRankData.map(a=>+a.cpl.toFixed(0)),
+        backgroundColor:cplRankData.map(a=>a.cpl<500?'#00875a':a.cpl<1000?'#ff8b00':'#de350b'), borderRadius:5 }]
+    },
+    options:{ ...o, indexAxis:'y', plugins:{...o.plugins,legend:{display:false}},
+      scales:{ x:{...o.scales.x,beginAtZero:true,ticks:{callback:v=>'$'+v}}, y:{...o.scales.y,ticks:{font:{size:10}}} } }
+  });
+}
+
+// ─── TAB SWITCHING ───────────────────────────────────────────────────────────
+function showTab(id, btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  setTimeout(buildCharts, 50);
+}
+
+// ─── DARK MODE ───────────────────────────────────────────────────────────────
+function toggleDark(){
+  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme', isDark?'light':'dark');
+  document.querySelector('.dark-toggle').textContent = isDark ? '🌙 Dark mode' : '☀️ Light mode';
+  buildCharts();
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  const d = new Date();
+  const label = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  document.getElementById('updateDate').textContent = label;
+  buildCharts();
+});
+</script>
+</body>
+</html>
